@@ -1,0 +1,573 @@
+{
+  "name": "AI Wedding Follow Up Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        464
+      ],
+      "id": "c33fd34f-d643-426c-a60b-79662d4dd23f",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "BdeuDveNj0m18Zw0",
+          "name": "OpenAI account 142"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json['Client Name'] }}{{ $json['Wedding Date'] }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        464
+      ],
+      "id": "887d4b60-6875-47dd-8306-ca9d8da765d2",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "content": "# AI Wedding Client Follow-Up Automation | Google Sheets + Gmail + AI",
+        "height": 80,
+        "width": 1168,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -512,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "88e43bb9-1ded-4068-8c65-0c6aa98dcd9d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# *Workflow Highlights*\n\n\n\n### AI Agent\n\nGenerates professional, personalized follow-up emails based on:\n\n* Wedding planning stage\n* Wedding date\n* Client notes\n* Client name\n\n\n\n### Merge Node\n\nThe Merge node is essential because the AI Agent modifies the data structure. By combining the AI output with the original Google Sheets data, the workflow retains the row_number, enabling the correct spreadsheet row to be updated after the email is sent.\n\n\n\n### Loop Over Items\n\nProcesses clients one at a time, ensuring:\n\n* One email per client\n* Personalized AI output\n* Accurate status updates",
+        "height": 640,
+        "width": 726
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1136,
+        176
+      ],
+      "typeVersion": 1,
+      "id": "0273ebde-f0fb-4ccd-b631-920f53cb7ea1",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1X6I13MY6fwNqrkRUM8ctji-ZGWcyS13OYFSnjl7HyHo",
+          "mode": "list",
+          "cachedResultName": "AI Wedding Follow up Assistant",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1X6I13MY6fwNqrkRUM8ctji-ZGWcyS13OYFSnjl7HyHo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1X6I13MY6fwNqrkRUM8ctji-ZGWcyS13OYFSnjl7HyHo/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -928,
+        -32
+      ],
+      "id": "82c2239d-d703-4086-9e83-3d5f404a17ad",
+      "name": "Retrieve Client Records",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "tHz6uqJMeBHTudtY",
+          "name": "Google Sheets account 623"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "343d82fe-67b4-4d47-ab29-3208fb3c69e4",
+              "leftValue": "={{ $json['Follow-up Status'] }}",
+              "rightValue": "Pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -640,
+        -32
+      ],
+      "id": "0d1bcb34-4235-404e-b6ff-2979dfd07cc9",
+      "name": "Filter Pending Clients"
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -320,
+        -48
+      ],
+      "id": "928760c3-08cf-4673-b096-873424459271",
+      "name": "Process Each Client Individually"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9d432acf-88ca-419b-9b55-c94679017a16",
+              "name": "row_number",
+              "value": "={{ $json.row_number }}",
+              "type": "number"
+            },
+            {
+              "id": "4034accf-4046-4595-816e-2f97588bef33",
+              "name": "Client Name",
+              "value": "={{ $json['Client Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "d5b4ba94-6118-4049-81c5-8ce0a39685cd",
+              "name": "Email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "1e8a99e4-f1c2-429a-ac4a-287ff82d3cef",
+              "name": "Wedding Date",
+              "value": "={{ $json['Wedding Date'] }}",
+              "type": "string"
+            },
+            {
+              "id": "8319bc70-33de-4f14-8445-c800a80b2155",
+              "name": "Stage",
+              "value": "={{ $json.Stage }}",
+              "type": "string"
+            },
+            {
+              "id": "f938f419-0392-42d4-97b4-bfae818c172f",
+              "name": "Notes",
+              "value": "={{ $json.Notes }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        128,
+        -32
+      ],
+      "id": "76263e86-77a2-4ddd-8a5c-bc28c75aba97",
+      "name": "Prepare AI Input"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate a personalized follow-up email.\n\nClient Name:\n{{$json[\"Client Name\"]}}\n\nWedding Date:\n{{$json[\"Wedding Date\"]}}\n\nPlanning Stage:\n{{$json.Stage}}\n\nSpecial Notes:\n{{$json.Notes}}\n\nToday's Date:\n{{$now}}",
+        "options": {
+          "systemMessage": "You are a professional Wedding Client Relationship Manager.\n\nYour goal is to write warm, personalized, and professional follow-up emails for wedding clients.\n\nInstructions:\n\n• Address the couple by name.\n• Mention their wedding planning stage naturally.\n• Include reminders if provided.\n• Encourage the client to reply with any questions.\n• Keep the email friendly and reassuring.\n• Keep the email between 150–250 words.\n• Do not sound like a marketing email.\n• End with a warm closing.\n\nReturn only the email body."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        160,
+        256
+      ],
+      "id": "7278934d-77ae-47cf-bbeb-01c7db2316ed",
+      "name": "Generate Personalized Email"
+    },
+    {
+      "parameters": {
+        "mode": "markdownToHtml",
+        "markdown": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        544,
+        256
+      ],
+      "id": "15de8349-355a-4bb8-a79e-0620577730bd",
+      "name": "Convert Markdown to HTML"
+    },
+    {
+      "parameters": {
+        "sendTo": "samdevn8n@gmail.com",
+        "subject": "=Hi  {{ $('Prepare AI Input').item.json['Client Name'] }}, Here's your wedding planning update",
+        "message": "={{ $json.data }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        736,
+        256
+      ],
+      "id": "693ad47b-cd54-4e00-9bc0-1ffda5ea5b7c",
+      "name": "Send Email",
+      "webhookId": "313f7e52-d625-48bc-8dbf-2bff41816848",
+      "alwaysOutputData": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "L6N43LAuqx22id4I",
+          "name": "Gmail account 100"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        800,
+        -16
+      ],
+      "id": "08092677-57b1-4386-a71f-ada15c9a0b25",
+      "name": "Merge AI Output with Original Data"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1X6I13MY6fwNqrkRUM8ctji-ZGWcyS13OYFSnjl7HyHo",
+          "mode": "list",
+          "cachedResultName": "AI Wedding Follow up Assistant",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1X6I13MY6fwNqrkRUM8ctji-ZGWcyS13OYFSnjl7HyHo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1X6I13MY6fwNqrkRUM8ctji-ZGWcyS13OYFSnjl7HyHo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.row_number }}",
+            "Follow-up Status": "Done",
+            "Notes": "Email Sent Successfully"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Client Name",
+              "displayName": "Client Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Wedding Date",
+              "displayName": "Wedding Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Stage",
+              "displayName": "Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Follow-up Status",
+              "displayName": "Follow-up Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Payment",
+              "displayName": "Payment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1104,
+        -16
+      ],
+      "id": "f054c984-7bf4-4076-8c2c-25f3e0b7cb79",
+      "name": "Update Google Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "tHz6uqJMeBHTudtY",
+          "name": "Google Sheets account 623"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1120,
+        -32
+      ],
+      "id": "73757414-c0f1-4c31-8a6f-8904aa7a571c",
+      "name": "Schedule Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Personalized Email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Generate Personalized Email",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Client Records": {
+      "main": [
+        [
+          {
+            "node": "Filter Pending Clients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Pending Clients": {
+      "main": [
+        [
+          {
+            "node": "Process Each Client Individually",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Process Each Client Individually": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Prepare AI Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare AI Input": {
+      "main": [
+        [
+          {
+            "node": "Generate Personalized Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge AI Output with Original Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Personalized Email": {
+      "main": [
+        [
+          {
+            "node": "Convert Markdown to HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Markdown to HTML": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Merge AI Output with Original Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge AI Output with Original Data": {
+      "main": [
+        [
+          {
+            "node": "Update Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Google Sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Schedule Workflow": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Client Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "80a2eeb9-8c9b-43ce-832a-dc0acaffba3f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d2e5c81f36b3fb44b914d2b713f588a1feeaf33a9a6f7f2354052708e50fa870"
+  },
+  "id": "ZAYBQOTr0LXJYg7u",
+  "tags": []
+}
